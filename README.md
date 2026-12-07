@@ -4,6 +4,8 @@
 
 An interactive, true-scale 3D Solar System simulation built with **Three.js r170** and vanilla ES Modules. All 18 celestial bodies—the Sun, 8 planets, and 9 major moons—are positioned in real time using NASA/JPL **J2000.0 Keplerian orbital elements**, with zero build steps and zero external runtime network requests.
 
+**Live Demo:** https://wdsword07.github.io/solarsys/
+
 ## Features
 
 - **Real-Time J2000.0 Orbital Mechanics**: Solves Kepler's equation ($M = E - e \sin E$) via Newton-Raphson iteration (`js/kepler.js`) using NASA/JPL J2000.0 orbital elements (`js/solar-data.js`).
