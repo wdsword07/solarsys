@@ -57,3 +57,11 @@ solarsys/
 ## Public Domain Assets & Credits
 
 All planetary and deep-sky imagery is sourced from U.S. Government / NASA / JPL / USGS / GSFC **Public Domain** datasets or generated procedurally. Three.js (`r170`) is licensed under the MIT License. See [CREDITS.md](./CREDITS.md) for full details.
+
+## AI-Generated Disclaimer
+
+This project's code was generated entirely by AI (Vibe Coding) without line-by-line human audit. The code is provided "as is" without any guarantee of originality, security, or copyright cleanliness. Use at your own risk.
+
+## License
+
+The code in this project is released under the [0BSD (BSD Zero Clause License)](./LICENSE). Third-party libraries and public-domain datasets retain their respective terms as documented in [CREDITS.md](./CREDITS.md).

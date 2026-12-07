@@ -57,3 +57,11 @@ solarsys/
 ## 公有领域资产与致谢
 
 所有行星表面与深空银河贴图均来自 NASA / JPL / USGS / GSFC 等美国政府**公有领域（Public Domain）**数据集或由程序实时生成；Three.js (`r170`) 基于 MIT 协议开源。详见 [CREDITS.md](./CREDITS.md)。
+
+## AI 生成声明
+
+本项目代码完全由 AI（Vibe Coding）生成，未经人工逐行审计。代码按原样提供，不保证其原创性、安全性或版权清洁度，使用风险自负。
+
+## 开源许可
+
+本项目代码采用 [0BSD (BSD Zero Clause License)](./LICENSE) 许可协议发布；第三方开源库与公有领域数据集仍适用其各自声明，详见 [CREDITS.md](./CREDITS.md)。
