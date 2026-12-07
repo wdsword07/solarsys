@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 太阳系等比模拟 · True-Scale Solar System</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="hud-labels"></div>
+
+  <!-- Top-Left: Scale Mode & View Presets -->
+  <aside id="top-left-panel" class="hud-panel">
+    <div class="brand-row">
+      <span class="brand-title">3D 太阳系等比模拟</span>
+      <span class="brand-sub">J2000 Keplerian · 1u = 10,000 km</span>
+    </div>
+
+    <div id="scale-badge" class="scale-badge">1:1 真实物理等比 (距离 &amp; 直径同比例)</div>
+
+    <div class="section-label">比例模式</div>
+    <div class="btn-group">
+      <button class="hud-btn active" data-scale-mode="true" type="button">1:1 真实等比</button>
+      <button class="hud-btn" data-scale-mode="boost" type="button">天体等比放大</button>
+      <button class="hud-btn" data-scale-mode="lineup" type="button">大小等比陈列</button>
+    </div>
+
+    <div id="boost-controls" class="boost-controls hidden">
+      <div class="slider-row">
+        <span>行星等比</span>
+        <input id="planet-boost-slider" type="range" min="1" max="120" step="1" value="35" />
+        <span id="planet-boost-val" class="slider-val">×35</span>
+      </div>
+      <div class="slider-row">
+        <span>太阳倍率</span>
+        <input id="sun-boost-slider" type="range" min="1" max="25" step="1" value="10" />
+        <span id="sun-boost-val" class="slider-val">×10</span>
+      </div>
+    </div>
+
+    <div class="section-label">快捷视角</div>
+    <div class="btn-group">
+      <button class="hud-btn" data-preset="earth-moon" type="button">地月真实间距</button>
+      <button class="hud-btn" data-preset="inner" type="button">内太阳系 (0.4~1.5 AU)</button>
+      <button class="hud-btn" data-preset="full" type="button">全太阳系 (30 AU)</button>
+    </div>
+  </aside>
+
+  <!-- Top-Right: Body Inspector -->
+  <aside id="inspector-panel" class="hud-panel">
+    <div class="inspector-header">
+      <div class="info-title-wrap">
+        <span id="info-symbol" class="info-symbol">⊕</span>
+        <div>
+          <div id="info-name" class="info-name">地球 (Earth)</div>
+          <div id="info-type" class="info-type">类地行星</div>
+        </div>
+      </div>
+      <button id="btn-toggle-inspector" class="icon-btn" type="button">收起/展开</button>
+    </div>
+
+    <div class="inspector-body">
+      <p id="info-desc" class="info-desc"></p>
+      <div class="stat-grid">
+        <div class="stat-item">
+          <span class="stat-label">平均半径 (相对地球)</span>
+          <span id="stat-radius" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">半长轴距离</span>
+          <span id="stat-dist" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">公转周期</span>
+          <span id="stat-period" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">自转周期</span>
+          <span id="stat-rot" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">自转轴倾角</span>
+          <span id="stat-tilt" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">轨道偏心率 e</span>
+          <span id="stat-ecc" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">光行时间</span>
+          <span id="stat-light" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">质量 / 表面温度</span>
+          <span id="stat-temp" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">相对地球质量</span>
+          <span id="stat-mass" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">实时日距</span>
+          <span id="stat-live-sun" class="stat-value">—</span>
+        </div>
+        <div class="stat-item" style="grid-column: span 2;">
+          <span class="stat-label">当前镜头距焦点</span>
+          <span id="stat-cam-dist" class="stat-value">—</span>
+        </div>
+      </div>
+      <div id="info-links" class="info-links">
+        <a id="link-nasa" class="info-link-btn" href="#" target="_blank" rel="noopener noreferrer">NASA 官方资料 ↗</a>
+        <a id="link-wiki" class="info-link-btn" href="#" target="_blank" rel="noopener noreferrer">Wikipedia 百科 ↗</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Dock: Navigation & Time Controls -->
+  <nav id="bottom-dock" class="hud-panel">
+    <div class="dock-row">
+      <button class="hud-btn" data-body="sun" type="button">☉ 太阳</button>
+      <button class="hud-btn" data-body="mercury" type="button">☿ 水星</button>
+      <button class="hud-btn" data-body="venus" type="button">♀ 金星</button>
+      <button class="hud-btn active" data-body="earth" type="button">⊕ 地球</button>
+      <button class="hud-btn" data-body="mars" type="button">♂ 火星</button>
+      <button class="hud-btn" data-body="jupiter" type="button">♃ 木星</button>
+      <button class="hud-btn" data-body="saturn" type="button">♄ 土星</button>
+      <button class="hud-btn" data-body="uranus" type="button">⛢ 天王星</button>
+      <button class="hud-btn" data-body="neptune" type="button">♆ 海王星</button>
+
+      <span class="dock-divider"></span>
+
+      <div class="dock-popover-wrap">
+        <button id="btn-moons-menu" class="hud-btn" type="button" aria-expanded="false">☽ 卫星 ▾</button>
+        <div id="moons-submenu" class="dock-submenu hidden" role="menu">
+          <div class="submenu-group">
+            <span class="submenu-label">地球</span>
+            <div class="submenu-items">
+              <button class="hud-btn" data-body="moon" type="button">☽ 月球</button>
+            </div>
+          </div>
+          <div class="submenu-group">
+            <span class="submenu-label">木星</span>
+            <div class="submenu-items">
+              <button class="hud-btn" data-body="io" type="button">Ⅰ 木卫一 伊奥</button>
+              <button class="hud-btn" data-body="europa" type="button">Ⅱ 木卫二 欧罗巴</button>
+              <button class="hud-btn" data-body="ganymede" type="button">Ⅲ 木卫三 盖尼米得</button>
+              <button class="hud-btn" data-body="callisto" type="button">Ⅳ 木卫四 卡利斯托</button>
+            </div>
+          </div>
+          <div class="submenu-group">
+            <span class="submenu-label">土星</span>
+            <div class="submenu-items">
+              <button class="hud-btn" data-body="enceladus" type="button">○ 土卫二 恩克拉多斯</button>
+              <button class="hud-btn" data-body="titan" type="button">● 土卫六 泰坦</button>
+            </div>
+          </div>
+          <div class="submenu-group">
+            <span class="submenu-label">天王星 / 海王星</span>
+            <div class="submenu-items">
+              <button class="hud-btn" data-body="titania" type="button">◎ 天卫三 泰坦妮亚</button>
+              <button class="hud-btn" data-body="triton" type="button">◐ 海卫一 特里同</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-row">
+      <span id="sim-date" class="sim-date-pill">2026-11-13</span>
+      <button id="btn-pause" class="hud-btn" type="button">暂停</button>
+      <button class="hud-btn" data-speed="0.00001157" type="button">实时 1×</button>
+      <button class="hud-btn active" data-speed="0.0416667" type="button">1 小时/秒</button>
+      <button class="hud-btn" data-speed="1" type="button">1 天/秒</button>
+      <button class="hud-btn" data-speed="10" type="button">10 天/秒</button>
+      <button class="hud-btn" data-speed="60" type="button">60 天/秒</button>
+      <button class="hud-btn" data-speed="365.25" type="button">1 年/秒</button>
+
+      <span class="dock-divider"></span>
+
+      <div class="dock-popover-wrap">
+        <button id="btn-options-menu" class="hud-btn" type="button" aria-expanded="false">⚙ 显示选项 ▾</button>
+        <div id="options-submenu" class="dock-submenu dock-submenu-right hidden" role="menu">
+          <div class="submenu-toggles">
+            <label class="toggle-chip"><input id="toggle-orbits" type="checkbox" checked />轨道线</label>
+            <label class="toggle-chip"><input id="toggle-labels" type="checkbox" checked />天体标注</label>
+            <label class="toggle-chip"><input id="toggle-belt" type="checkbox" checked />小行星带</label>
+            <label class="toggle-chip"><input id="toggle-atmo" type="checkbox" checked />大气与云层</label>
+          </div>
+          <div class="submenu-footer">
+            <button id="btn-credits" class="hud-btn" type="button" style="width:100%;">公有领域资产说明</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Public Domain Credits Modal -->
+  <div id="credits-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>公有领域资产与天文参数说明</h2>
+        <button id="btn-close-credits" class="icon-btn" type="button">关闭</button>
+      </div>
+      <ul class="credits-list">
+        <li><strong>深空银河背景</strong>: NASA / GSFC Scientific Visualization Studio — Tycho Catalog Skymap v2.0 (Hipparcos &amp; Tycho-2 真实星表与银河全景, Public Domain)。</li>
+        <li><strong>水星 (Mercury)</strong>: NASA / JHU APL / Carnegie Institution — MESSENGER 全球彩色拼图 (Public Domain)。</li>
+        <li><strong>金星 (Venus)</strong>: NASA / JPL — Magellan 麦哲伦号合成孔径雷达圆柱投影图 (Public Domain)。</li>
+        <li><strong>地球 (Earth)</strong>: NASA Earth Observatory / GSFC — Blue Marble 地表、法线、海洋高光、云层与夜间灯光图 (Public Domain)。</li>
+        <li><strong>月球 (Moon)</strong>: NASA / GSFC / ASU — LRO / Clementine 月面拼图 (Public Domain)。</li>
+        <li><strong>火星 (Mars)</strong>: NASA / JPL / USGS — Viking 维京号 MDIM 2.1 彩色全球拼图 (Public Domain)。</li>
+        <li><strong>木星 (Jupiter)</strong>: NASA / JPL / SSI — Cassini 卡西尼号木星圆柱投影图 PIA07782 (Public Domain)。</li>
+        <li><strong>太阳 / 土星及光环 / 天王星 / 海王星</strong>: 基于 NASA SDO、Cassini 与 Voyager 2 观测色彩与结构参数实时程序化生成。</li>
+        <li><strong>主要卫星 (木卫一~四 / 土卫二 / 土卫六 / 天卫三 / 海卫一)</strong>: 基于 NASA Voyager、Galileo 与 Cassini 观测地貌、反照率与大气特征实时程序化生成。</li>
+        <li><strong>轨道与比例算法</strong>: 采用 NASA/JPL J2000.0 开普勒六要素与开普勒方程牛顿迭代求解，浮动原点保证 30 AU 全尺度零抖动。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
